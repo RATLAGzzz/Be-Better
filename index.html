@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مهامي</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0f766e">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f7f6;color:#132}
+main{max-width:520px;margin:auto;padding:16px}
+h1{color:#0f766e}
+form{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;padding:12px;font-size:16px;border:1px solid #bbb;border-radius:10px}
+button{padding:12px 16px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:16px}
+ul{list-style:none;padding:0}
+li{display:flex;align-items:center;gap:10px;background:#fff;padding:12px;margin:8px 0;border-radius:10px}
+li span{flex:1;overflow-wrap:anywhere}
+li.done span{text-decoration:line-through;color:#888}
+li input{width:22px;height:22px}
+li button{background:#eee;color:#900;padding:6px 12px}
+</style>
+</head>
+<body>
+<main>
+<h1>✅ مهامي</h1>
+<form id="f"><input type="text" id="t" placeholder="مهمة جديدة" required><button>أضف</button></form>
+<p id="c"></p>
+<ul id="l"></ul>
+</main>
+<script>
+let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem('tasks'))||[]}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem('tasks',JSON.stringify(tasks))}catch(e){}render()}
+function render(){
+  $('l').replaceChildren(...tasks.map((k,i)=>{
+    const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),b=document.createElement('button');
+    c.type='checkbox';c.checked=k.done;c.onchange=()=>{k.done=c.checked;save()};
+    s.textContent=k.text;b.textContent='حذف';b.onclick=()=>{tasks.splice(i,1);save()};
+    if(k.done)li.className='done';
+    li.append(c,s,b);return li;
+  }));
+  $('c').textContent=tasks.length?`أنجزت ${tasks.filter(k=>k.done).length} من ${tasks.length}`:'لا توجد مهام بعد';
+}
+$('f').onsubmit=e=>{e.preventDefault();const v=$('t').value.trim();if(v){tasks.push({text:v,done:false});$('t').value='';save()}};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
